@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library</title>
+</head>
+<body>
+    <h1>The list of books</h1>
+    <div id="bookList"></div>
+    
+    <script>
+        // request xml file
+        fetch('book.xml')
+            // convert response to text
+            .then(response => response.text())
+            // obtain the XML text
+            .then(xmlText => {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+                const books = xmlDoc.getElementsByTagName('book');
+                let html = '';
+
+                for(let book of books) {
+                    const title = book.getElementsByTagName('title')[0].textContent;
+                    const author = book.getElementsByTagName('author')[0].textContent;
+                    const price = book.getElementsByTagName('price')[0].textContent;
+                
+                    html += `
+                        <div>
+                            <h3>${title}</h3>
+                            <p>Author: ${author}</p>
+                            <p>price: ${price}</p>
+                        </div>
+                        <hr>
+                    `;
+                }
+                document.getElementById('bookList').innerHTML = html;
+            })
+            // error handling
+            .catch(error => {
+                console.error('Failed to load XML: ',error);
+                document.getElementById('bookList').innerHTML = 'Failed to load XML';
+            });
+    </script>
+</body>
+</html>
